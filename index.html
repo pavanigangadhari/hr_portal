@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pavani Pvt Limited AI - Job Vacancies Management</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div style="display:flex;align-items:center;gap:12px">
+    <button class="soft" id="menuToggleBtn" onclick="toggleMenu()" title="Open / Close Navigation Menu" style="padding:7px 11px;font-size:16px">☰</button>
+    <div class="brand" style="cursor:pointer" onclick="showPage('dashboard')">
+      <div class="brand-icon">AI</div>
+      <div>
+        Pavani Pvt Limited AI <span class="badge-v">v4.0</span>
+        <small>Enterprise HR Recruitment & Screening Suite</small>
+      </div>
+    </div>
+  </div>
+  <div class="topright">
+    <button class="outline" onclick="syncExternalRoundResults()">🔄 Sync Completed Interviews</button>
+<a class="outline" href="https://careerspage-six.vercel.app/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:600">🌐 Career Page ↗</a>    <button class="outline" id="roleBadge" onclick="toast('Admin panel')">Role: HR Admin</button>
+    <button class="danger" onclick="toast('You are using the enterprise session')">Logout</button>
+  </div>
+</header>
+
+<div class="sidebar-backdrop" onclick="closeMenu()"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="navlabel">RECRUITMENT OPERATIONS</div>
+  <div class="nav active" data-page="dashboard" onclick="showPage('dashboard')"><span class="ico">田</span>Dashboard Overview</div>
+  <div class="nav" data-page="jobs" onclick="showPage('jobs')"><span class="ico">💼</span>Job Management</div>
+  <div class="nav" data-page="candidates" onclick="showPage('candidates')"><span class="ico">👥</span>Candidate Queue</div>
+  
+  <div class="navlabel">AI PIPELINE STAGES</div>
+  <div class="nav" data-page="screening" onclick="showPage('screening')"><span class="ico">📄</span>Resume Screening & AI Match</div>
+  <div class="nav" data-page="initial" onclick="showPage('initial')"><span class="ico">📅</span>Initial Interviews</div>
+  <div class="nav" data-page="assignments" onclick="showPage('assignments')"><span class="ico">&lt;/&gt;</span>Tech Assignments</div>
+  <div class="nav" data-page="technical" onclick="showPage('technical')"><span class="ico">📹</span>Tech Interviews & Media</div>
+  <div class="nav" data-page="hr" onclick="showPage('hr')"><span class="ico">🗣️</span>HR Interviews</div>
+  <div class="nav" data-page="final" onclick="showPage('final')"><span class="ico">🎓</span>Final AI Review</div>
+  
+  <div class="navlabel">OUTCOMES</div>
+  <div class="nav" data-page="selected" onclick="showPage('selected')"><span class="ico">✔</span>Selected Candidates</div>
+  <div class="nav" data-page="rejected" onclick="showPage('rejected')"><span class="ico">✖</span>Rejected Archive</div>
+  
+  <div class="navlabel">PUBLIC CANDIDATE VIEW</div>
+  <div class="nav" data-page="candidate-portal" onclick="showPage('candidate-portal')"><span class="ico">🌐</span>Candidate Career Homepage</div>
+</aside>
+
+<main class="main">
+  <!-- Dashboard Page -->
+  <section class="page active" id="page-dashboard">
+    <div class="heading">
+      <div>
+        <h1>Dashboard Overview</h1>
+        <div class="sub"></div>
+      </div>
+    </div>
+    
+    <div class="grid5" id="dashstats" style="margin-bottom: 24px;"></div>
+
+    <div class="grid" style="grid-template-columns: 2fr 1fr; gap:20px; margin-bottom: 24px;">
+      <div class="card" style="margin:0;">
+        <h3>Candidate Progression Funnel</h3>
+        <div class="funnel-list" id="funnelList"></div>
+      </div>
+      <div class="card" style="margin:0;">
+        <h3>Recent System Activity Log</h3>
+        <div style="background:#f8fafc; border:1px solid #f1f5f9; padding:12px; border-radius:8px; font-size:12px; color:#475569; line-height:1.7;" id="systemLog">
+          ✔ System initialized enterprise session.
+        </div>
+      </div>
+    </div>
+
+    <div class="sectiontitle">ACTIVE JOB VACANCIES</div>
+    <div class="grid" id="jobcards" style="margin-bottom: 24px;"></div>
+
+    <div class="sectiontitle">RECENT CANDIDATE ACTIVITY</div>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>CANDIDATE (CLICK TO VIEW DETAILS & SELECT ROUND)</th>
+            <th>APPLIED POSITION</th>
+            <th>AI MATCH</th>
+            <th>ROUND STATUS LINKS</th>
+            <th>ACTION</th>
+          </tr>
+        </thead>
+        <tbody id="recentrows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Job Management Page -->
+  <section class="page" id="page-jobs">
+    <div class="heading">
+      <div>
+        <h1>Job Vacancies Management</h1>
+        <div class="sub">Create, edit, activate, deactivate, and delete published job vacancies. Inactive jobs remain here and are hidden from candidates.</div>
+      </div>
+      <button class="primary" onclick="openJob()">＋ Post Job Vacancy</button>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>JOB TITLE</th>
+            <th>DEPARTMENT</th>
+            <th>TYPE / SALARY</th>
+            <th>APPLICANTS</th>
+            <th>STATUS</th>
+            <th>ACTIONS</th>
+          </tr>
+        </thead>
+        <tbody id="jobrows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Candidate Queue Page -->
+  <section class="page" id="page-candidates">
+    <div class="heading">
+      <div>
+        <h1>Registered Candidate Details</h1>
+        <div class="sub">Filter by job position, search candidates, click a candidate name to open details & rounds, or remove a candidate.</div>
+      </div>
+      <button class="primary" onclick="openCandidate()">＋ Add Candidate</button>
+    </div>
+    <div class="filters">
+      <input id="candsearch" placeholder="Search candidate..." oninput="renderCandidates()">
+      <select id="deptfilter" onchange="renderCandidates()">
+        <option value="">All Departments</option>
+        <option>IT</option>
+        <option>Non-IT</option>
+        <option>Medical</option>
+      </select>
+      <select id="jobfilter" onchange="renderCandidates()">
+        <option value="">All Job Positions (5)</option>
+      </select>
+      <select id="statusfilter" onchange="renderCandidates()">
+        <option value="">All Statuses</option>
+        <option>Registered</option>
+        <option>Initial Interview</option>
+        <option>Technical Assignment</option>
+        <option>Technical Round</option>
+        <option>HR Round</option>
+        <option>Final Review</option>
+        <option>Selected</option>
+      </select>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>CANDIDATE & CONTACT</th>
+            <th>APPLIED POSITION</th>
+            <th>RESUME DOCUMENT</th>
+            <th>AI MATCH %</th>
+            <th>ACTION</th>
+          </tr>
+        </thead>
+        <tbody id="candrows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- AI Resume Screening & Position Suitability -->
+  <section class="page" id="page-screening">
+    <div class="heading">
+      <div>
+        <h1>AI Resume Screening & Position Suitability</h1>
+        <div class="sub">AI scans each candidate's resume against their particular job requirements. Candidates scoring ≥ 75% qualify for Initial Round Interviews; below 75% are marked red and excluded from scheduling.</div>
+      </div>
+      <div class="actions">
+        <button class="primary" onclick="runAllResumeAIScans()">🤖 Run AI Job Suitability Scan</button>
+        <button class="outline" id="toggleScreening75Btn" onclick="toggleScreeningFilter()">Filter Above 75% Only</button>
+      </div>
+    </div>
+    <div id="screeninglist"></div>
+  </section>
+
+  <!-- Initial Round Interviews Page -->
+  <section class="page" id="page-initial">
+    <div class="heading">
+      <div>
+        <h1>Initial Round Interviews & Round Scheduler (≥ 75% AI Qualified)</h1>
+        <div class="sub">Schedule any round with a Google Meet link and Particular Interview link (<code>Technicalassessment.html</code>, <code>Technicalround.html</code>, <code>hrround.html</code>). Links open 5 mins before the scheduled time and automatically email the candidate.</div>
+      </div>
+      <div class="actions">
+        <button class="outline" onclick="syncExternalRoundResults()">🔄 Refresh Completed Interviews</button>
+      </div>
+    </div>
+    <div id="initiallist"></div>
+  </section>
+
+  <!-- Technical Assignments Page -->
+  <section class="page" id="page-assignments">
+    <div class="heading">
+      <div>
+        <h1>Technical Assignments Performance</h1>
+        <div class="sub">Detailed test performance breakdown, attempted questions, correct vs wrong ratio, and score percentage.</div>
+      </div>
+      <div class="actions">
+        <button class="outline" id="clearAssignFilter" style="display:none" onclick="clearFocus()">Show All Candidates</button>
+        <button class="primary" onclick="openAssignment()">＋ Add Assignment</button>
+      </div>
+    </div>
+    <div id="assignmentlist"></div>
+  </section>
+
+  <!-- Technical Interviews Page -->
+  <section class="page" id="page-technical">
+    <div class="heading">
+      <div>
+        <h1>Technical Round Evaluation & AI Speech Analysis</h1>
+        <div class="sub">Live video recordings, direct VLC Media Player launch, technical translation scoring & question breakdown.</div>
+      </div>
+      <button class="outline" id="clearTechFilter" style="display:none" onclick="clearFocus()">Show All Candidates</button>
+    </div>
+    <div id="technicallist"></div>
+  </section>
+
+  <!-- HR Interviews Page -->
+  <section class="page" id="page-hr">
+    <div class="heading">
+      <div>
+        <h1>HR Culture & Soft Skills Interview Round</h1>
+        <div class="sub">Live video recordings, direct VLC Media Player launch, soft skills translation scoring & behavioral question breakdown.</div>
+      </div>
+      <button class="outline" id="clearHrFilter" style="display:none" onclick="clearFocus()">Show All Candidates</button>
+    </div>
+    <div id="hrlist"></div>
+  </section>
+
+  <!-- Final AI Review Page -->
+  <section class="page" id="page-final">
+    <div class="heading">
+      <div>
+        <h1>Final AI Executive Review & Recommendation</h1>
+        <div class="sub">Consolidated scores from all pipeline stages with AI executive recommendation reports.</div>
+      </div>
+    </div>
+    <div id="finallist"></div>
+  </section>
+
+  <!-- Selected Candidates Page -->
+  <section class="page" id="page-selected">
+    <div class="heading">
+      <div>
+        <h1>Selected & Hired Candidates</h1>
+        <div class="sub">Approved candidates ready for offer dispatch, salary terms, and onboarding.</div>
+      </div>
+    </div>
+    <div id="selectedlist"></div>
+  </section>
+
+  <!-- Rejected Archive Page -->
+  <section class="page" id="page-rejected">
+    <div class="heading">
+      <div>
+        <h1>Rejected Candidate Archive</h1>
+        <div class="sub">Archived applications with rejection stage & reason logs for audit compliance.</div>
+      </div>
+    </div>
+    <div id="rejectedlist"></div>
+  </section>
+
+  <!-- Candidate Facing Career Homepage -->
+  <section class="page" id="page-candidate-portal">
+    <div class="heading">
+      <div>
+        <h1>Pavani Pvt Limited Careers & Candidate Interview Portal</h1>
+        <div class="sub">Browse active job vacancies, apply online, or access your scheduled AI interview participation links.</div>
+      </div>
+      <div class="actions">
+        <button class="outline" onclick="openCandidateLookup()">🔍 My Scheduled Interviews</button>
+        <button class="primary" onclick="openCandidate()">＋ Candidate Registration & Apply</button>
+      </div>
+    </div>
+    <div class="sectiontitle">ACTIVE JOB OPENINGS (INACTIVE JOBS ARE HIDDEN)</div>
+    <div class="grid" id="candidatePublicJobs"></div>
+  </section>
+</main>
+
+<div class="modalback" id="modal">
+  <div class="modal">
+    <div class="modalhead">
+      <h2 id="modalTitle">Details</h2>
+      <button class="outline" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
